@@ -12,7 +12,7 @@ kotlin {
         }
     }
     sourceSets {
-        commonMain.dependencies { implementation("io.github.nick-cobra:football-diagrams:0.3.0") }
+        commonMain.dependencies { implementation("io.github.nick-cobra:football-diagrams:0.3.1") }
         jvmTest.dependencies { implementation(kotlin("test")) }
     }
 }

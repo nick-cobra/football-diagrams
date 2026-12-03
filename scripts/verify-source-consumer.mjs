@@ -36,6 +36,8 @@ try{
  for(const file of manifest.files)if(hash(join(payload,file.path))!==file.sha256)throw new Error(`Extracted asset hash mismatch: ${file.path}`);
  const metadata=JSON.parse(readFileSync(join(payload,'package.json'),'utf8'));
  const packageVersion=metadata.version;
+ const composeVersion=readFileSync(join(payload,'kotlin/build.gradle.kts'),'utf8').match(/id\("org\.jetbrains\.compose"\) version "([^"]+)"/)?.[1];
+ if(!composeVersion)throw new Error('Missing Compose plugin version in the installed Kotlin build');
  const formatVersion=metadata.exports?.['./schema/v2']?2:1;
  const hasMargin=readFileSync(join(payload,'dist/react.d.ts'),'utf8').includes('marginMetres');
  const marginArgument=hasMargin?',marginMetres=16f':'';
@@ -72,7 +74,12 @@ try{
   counts[target]=executedTests(directory);
  }
  for(const react of ['18.3.1','19.3.1'])execute(process.execPath,[fileURLToPath(new URL('./verify-js-consumer.mjs',import.meta.url)),source,join(evidence,`js-${react}`)],scratch,`js-${react}`,{...process.env,REACT_VERSION:react});
- const report={requestedPin:pin,commit:sha,packageSha256:manifest.sha256,consumerToolchain:{kotlin:"2.4.20",compose:"1.12.1",androidPlugin:"9.2.1",compileSdk:37,minSdk:26},node:process.version,java:run('java',['--version']).trim(),gradle:execute(gradle,['--version'],scratch,'gradle-version'),xcode:run('xcodebuild',['-version']).trim(),simulator:device,tests:counts,displayMargin:hasMargin,android:{assembled:true,sha256:hash(actualApk)},ios:{framework:true,sha256:hash(framework)}};
+ const androidBuild=readFileSync(join(android,'build.gradle.kts'),'utf8');
+ const compileSdkMajor=androidBuild.match(/compileSdk\s*=\s*(\d+)/)?.[1] ?? androidBuild.match(/version\s*=\s*release\((\d+)\)/)?.[1];
+ const compileSdkMinor=androidBuild.match(/minorApiLevel\s*=\s*(\d+)/)?.[1];
+ if(!compileSdkMajor)throw new Error('Missing compile SDK in the installed Android consumer');
+ const compileSdk=Number(compileSdkMinor ? `${compileSdkMajor}.${compileSdkMinor}` : compileSdkMajor);
+ const report={requestedPin:pin,commit:sha,packageSha256:manifest.sha256,consumerToolchain:{kotlin:"2.4.20",compose:composeVersion,androidPlugin:"9.2.1",compileSdk,minSdk:26},node:process.version,java:run('java',['--version']).trim(),gradle:execute(gradle,['--version'],scratch,'gradle-version'),xcode:run('xcodebuild',['-version']).trim(),simulator:device,tests:counts,displayMargin:hasMargin,android:{assembled:true,sha256:hash(actualApk)},ios:{framework:true,sha256:hash(framework)}};
  writeFileSync(join(evidence,'source-results.json'),JSON.stringify(report,null,2)+'\n');
  console.log(`Cold public source ${sha}: JVM/native tests, Android APK, iOS framework and installed JS passed. Evidence: ${evidence}`);
 }finally{rmSync(scratch,{recursive:true,force:true});}
