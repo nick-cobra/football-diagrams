@@ -90,6 +90,9 @@ kotlin {
             kotlin.srcDir(generatedTest)
             dependencies { implementation(kotlin("test")) }
         }
+        iosTest.dependencies {
+            implementation("org.jetbrains.compose.ui:ui-skiko:1.13.0")
+        }
         getByName("androidHostTest").dependencies {
             implementation("androidx.activity:activity-compose:1.13.0")
             implementation("org.jetbrains.compose.ui:ui-test:1.13.0")

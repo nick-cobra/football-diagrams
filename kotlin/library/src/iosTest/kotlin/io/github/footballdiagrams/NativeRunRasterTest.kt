@@ -1,5 +1,6 @@
 package io.github.footballdiagrams
 
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -8,14 +9,30 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.platform.clearSkikoComposeImplementation
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.test.assertEquals
 import kotlin.math.abs
 
+@OptIn(InternalComposeUiApi::class)
 class NativeRunRasterTest {
+    @BeforeTest
+    fun setUpGraphics() {
+        // This offscreen test has no ComposeUIViewController to install the graphics backend.
+        registerSkikoComposeImplementation()
+    }
+
+    @AfterTest
+    fun tearDownGraphics() {
+        clearSkikoComposeImplementation()
+    }
+
     private fun pixels(drawing: ArrowDrawing, size: Int, g: DiagramGeometry, scale: Float): IntArray {
         val bitmap = ImageBitmap(size, size)
         CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), Size(size.toFloat(), size.toFloat())) {
