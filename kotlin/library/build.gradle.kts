@@ -18,7 +18,7 @@ tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
 }
 
 group = "io.github.nick-cobra"
-version = "0.3.0"
+version = "0.3.1"
 
 val generatedMain = layout.buildDirectory.dir("generated/schema/commonMain")
 val generatedTest = layout.buildDirectory.dir("generated/schema/commonTest")
@@ -64,7 +64,9 @@ kotlin {
     jvmToolchain(21)
     android {
         namespace = "io.github.footballdiagrams"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
         minSdk = 26
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
         withHostTest { isIncludeAndroidResources = true }
@@ -88,9 +90,12 @@ kotlin {
             kotlin.srcDir(generatedTest)
             dependencies { implementation(kotlin("test")) }
         }
+        iosTest.dependencies {
+            implementation("org.jetbrains.compose.ui:ui-skiko:1.13.0")
+        }
         getByName("androidHostTest").dependencies {
             implementation("androidx.activity:activity-compose:1.13.0")
-            implementation("org.jetbrains.compose.ui:ui-test:1.12.1")
+            implementation("org.jetbrains.compose.ui:ui-test:1.13.0")
             implementation("androidx.test.ext:junit:1.3.0")
             implementation("org.robolectric:robolectric:4.17")
         }

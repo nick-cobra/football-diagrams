@@ -26,10 +26,10 @@ Captured on an Android emulator and iPhone simulator. `FootballDiagram` draws th
 
 ## Source release
 
-The `v0.3.0` distribution is tagged source. JavaScript includes built ESM and TypeScript declarations; Kotlin is a standalone Gradle project. This release does not require a private repository, application backend, account or application stylesheet. npm-registry and Maven Central publication are separate distribution options, not prerequisites for these instructions.
+The `v0.3.1` distribution is tagged source. JavaScript includes built ESM and TypeScript declarations; Kotlin is a standalone Gradle project. This release does not require a private repository, application backend, account or application stylesheet. npm-registry and Maven Central publication are separate distribution options, not prerequisites for these instructions.
 
 ```sh
-npm install github:nick-cobra/football-diagrams#v0.3.0 react
+npm install github:nick-cobra/football-diagrams#v0.3.1 react
 ```
 
 Applications should resolve and pin the full commit in their lockfile. Review the release and dependency update before changing that pin.
@@ -84,7 +84,7 @@ Run the independent example with `npm ci && npm run demo`. The command prints it
 Download the tagged source or check out the exact release commit:
 
 ```sh
-git clone --branch v0.3.0 --depth 1 https://github.com/nick-cobra/football-diagrams.git
+git clone --branch v0.3.1 --depth 1 https://github.com/nick-cobra/football-diagrams.git
 ```
 
 Include its independent Gradle project in the consumer's `settings.gradle.kts`:
@@ -98,7 +98,7 @@ includeBuild("../football-diagrams/kotlin") {
 }
 ```
 
-Add `implementation("io.github.nick-cobra:football-diagrams:0.3.0")` to `commonMain`.
+Add `implementation("io.github.nick-cobra:football-diagrams:0.3.1")` to `commonMain`.
 
 ```kotlin
 import io.github.footballdiagrams.Diagrams
@@ -112,7 +112,7 @@ fun Example() {
 }
 ```
 
-The Kotlin project builds without Node or a JavaScript checkout setup. It targets Android, JVM, iOS device arm64 and iOS Simulator arm64. Initial supported toolchain: JDK 21, Gradle 9.5.1, Kotlin 2.4.20, Compose Multiplatform 1.12.1, Android KMP plugin 9.2.1, Android API 37/minimum 26. Native builds require a compatible installed Xcode. The host owns any Compose theme, safe-area insets, navigation and frame controls. On iOS, embed it in the host's `ComposeUIViewController`; set `CADisableMinimumFrameDurationOnPhone` to `true` in `Info.plist`, as required by Compose on high-refresh-rate iPhones. Modern UIKit hosts must adopt the scene lifecycle.
+The Kotlin project builds without Node or a JavaScript checkout setup. It targets Android, JVM, iOS device arm64 and iOS Simulator arm64. Supported toolchain: JDK 21, Gradle 9.5.1, Kotlin 2.4.20, Compose Multiplatform 1.13.0, Android KMP plugin 9.2.1, Android compile SDK 37.1/minimum 26. Native builds require a compatible installed Xcode. The host owns any Compose theme, safe-area insets, navigation and frame controls. On iOS, embed it in the host's `ComposeUIViewController`; set `CADisableMinimumFrameDurationOnPhone` to `true` in `Info.plist`, as required by Compose on high-refresh-rate iPhones. Modern UIKit hosts must adopt the scene lifecycle.
 
 Independent source examples are in [`examples/android`](examples/android) and [`examples/compose`](examples/compose). From the repository root, run `kotlin/gradlew -p examples/android assembleDebug` for Android, or `kotlin/gradlew -p examples/compose jvmTest linkDebugFrameworkIosSimulatorArm64` for a standalone Kotlin consumer and iOS framework. The Compose example includes a UIKit scene host and its required plist entries; an existing Xcode app can use those with the built framework. Neither project needs Node, an API server or an application account.
 
@@ -138,6 +138,8 @@ Native test execution uses the installed simulator tooling. On shared machines, 
 For a cold-consumer check, install the public Git pin in a new directory and use the exported entry points. For Kotlin, include the downloaded tagged project through the documented composite dependency. A sibling development checkout is not release-consumption evidence.
 
 ## Updating and rollback
+
+Version **0.3.1** updates the Kotlin renderer and Android example to Compose 1.13.0 with Android compile SDK 37.1. Existing diagram formats and JavaScript APIs are unchanged.
 
 Version **0.3.0** adds explicit format 2 for authored goal axes and gate widths, a bounded display-margin option, constrained Compose Canvas sizing, long-pill containment and valid standalone React SVG exports. Format 1 retains its original equipment geometry. See [the format-2 contract and compatibility matrix](FORMAT.md#format-2-authored-equipment-geometry) and [standalone example](fixtures/valid/authored-equipment-v2.json). Use the `v0.3.0` source tag and Kotlin coordinate `io.github.nick-cobra:football-diagrams:0.3.0`. Readers from 0.2.1 reject format 2; keep a format-2 reader for those documents, or deliberately author format 1 before rolling back. Upgrading the package does not rewrite stored diagrams.
 
